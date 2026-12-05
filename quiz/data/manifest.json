@@ -1,0 +1,166 @@
+{
+  "modules": [
+    {
+      "id": "m01",
+      "number": 1,
+      "title": "Угрозы, уязвимости и атаки кибербезопасности (Cybersecurity Threats, Vulnerabilities, and Attacks)",
+      "file": "data/module-01.json"
+    },
+    {
+      "id": "m02",
+      "number": 2,
+      "title": "Защита сетей (Securing Networks)",
+      "file": "data/module-02.json"
+    },
+    {
+      "id": "m03",
+      "number": 3,
+      "title": "Атаки на базовые сетевые протоколы (Attacking the Foundation)",
+      "file": "data/module-03.json"
+    },
+    {
+      "id": "m04",
+      "number": 4,
+      "title": "Атаки на сетевые службы и операции (Attacking What We Do)",
+      "file": "data/module-04.json"
+    },
+    {
+      "id": "m05",
+      "number": 5,
+      "title": "Беспроводная сетевая связь и её защита (Wireless Network Communication)",
+      "file": "data/module-05.json"
+    },
+    {
+      "id": "m06",
+      "number": 6,
+      "title": "Инфраструктура сетевой безопасности (Network Security Infrastructure)",
+      "file": "data/module-06.json"
+    },
+    {
+      "id": "m07",
+      "number": 7,
+      "title": "Операционная система Windows (The Windows Operating System)",
+      "file": "data/module-07.json"
+    },
+    {
+      "id": "m08",
+      "number": 8,
+      "title": "Обзор ОС Linux (Linux Overview)",
+      "file": "data/module-08.json"
+    },
+    {
+      "id": "m09",
+      "number": 9,
+      "title": "Защита систем и конечных устройств (System and Endpoint Protection)",
+      "file": "data/module-09.json"
+    },
+    {
+      "id": "m10",
+      "number": 10,
+      "title": "Принципы, практики и процессы кибербезопасности (Cybersecurity Principles, Practices, and Processes)",
+      "file": "data/module-10.json"
+    },
+    {
+      "id": "m11",
+      "number": 11,
+      "title": "Понимание защиты (Understanding Defense)",
+      "file": "data/module-11.json"
+    },
+    {
+      "id": "m12",
+      "number": 12,
+      "title": "Защита систем и сетей (System and Network Defense)",
+      "file": "data/module-12.json"
+    },
+    {
+      "id": "m13",
+      "number": 13,
+      "title": "Управление доступом (Access Control)",
+      "file": "data/module-13.json"
+    },
+    {
+      "id": "m14",
+      "number": 14,
+      "title": "Списки контроля доступа (Access Control Lists, ACLs)",
+      "file": "data/module-14.json"
+    },
+    {
+      "id": "m15",
+      "number": 15,
+      "title": "Технологии межсетевых экранов (Firewall Technologies)",
+      "file": "data/module-15.json"
+    },
+    {
+      "id": "m16",
+      "number": 16,
+      "title": "Зонные межсетевые экраны — ZPF (Zone-Based Policy Firewalls)",
+      "file": "data/module-16.json"
+    },
+    {
+      "id": "m17",
+      "number": 17,
+      "title": "Безопасность облачных вычислений (Cloud Security)",
+      "file": "data/module-17.json"
+    },
+    {
+      "id": "m18",
+      "number": 18,
+      "title": "Криптография (Cryptography)",
+      "file": "data/module-18.json"
+    },
+    {
+      "id": "m19",
+      "number": 19,
+      "title": "Технологии и протоколы в контексте мониторинга безопасности (Technologies and Protocols)",
+      "file": "data/module-19.json"
+    },
+    {
+      "id": "m20",
+      "number": 20,
+      "title": "Данные сетевой безопасности (Network Security Data)",
+      "file": "data/module-20.json"
+    },
+    {
+      "id": "m21",
+      "number": 21,
+      "title": "Оценка оповещений безопасности (Evaluating Alerts)",
+      "file": "data/module-21.json"
+    },
+    {
+      "id": "m22",
+      "number": 22,
+      "title": "Корпоративное управление и соответствие требованиям (Governance and Compliance)",
+      "file": "data/module-22.json"
+    },
+    {
+      "id": "m23",
+      "number": 23,
+      "title": "Тестирование сетевой безопасности (Network Security Testing)",
+      "file": "data/module-23.json"
+    },
+    {
+      "id": "m24",
+      "number": 24,
+      "title": "Киберразведка и аналитика угроз (Threat Intelligence)",
+      "file": "data/module-24.json"
+    },
+    {
+      "id": "m25",
+      "number": 25,
+      "title": "Оценка уязвимостей конечных устройств (Endpoint Vulnerability Assessment)",
+      "file": "data/module-25.json"
+    },
+    {
+      "id": "m26",
+      "number": 26,
+      "title": "Управление рисками и меры безопасности (Risk Management and Security Controls)",
+      "file": "data/module-26.json"
+    },
+    {
+      "id": "m27",
+      "number": 27,
+      "title": "Цифровая криминалистика и реагирование на инциденты (Digital Forensics and Incident Analysis and Response)",
+      "file": "data/module-27.json"
+    }
+  ]
+}
