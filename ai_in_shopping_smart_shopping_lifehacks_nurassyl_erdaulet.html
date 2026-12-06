@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI in Shopping — Smart Shopping Lifehacks | Nurassyl &amp; Erdaulet</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --radius: 16px;
+      --shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Instant Splash / Loading Screen (renders at 0ms before any JS) */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #0f172a;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    #splash-screen.hidden-splash {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: -0.5px;
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.45);
+      margin-bottom: 18px;
+      animation: pulseLogo 1.4s ease-in-out infinite;
+    }
+    @keyframes pulseLogo {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .splash-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      margin: 0 0 6px;
+    }
+    .splash-sub {
+      font-size: 13px;
+      color: #94a3b8;
+      margin: 0 0 20px;
+    }
+    .splash-bar-track {
+      width: 220px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .splash-bar-fill {
+      height: 100%;
+      width: 35%;
+      background: linear-gradient(90deg, #3b82f6, #60a5fa);
+      border-radius: 999px;
+      animation: loadBar 0.7s ease-out forwards;
+    }
+    @keyframes loadBar {
+      from { width: 15%; }
+      to { width: 100%; }
+    }
+
+    /* Layout & Header */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 64px;
+      padding: 8px 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      flex-shrink: 0;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+    }
+    .brand-text strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .brand-text span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Realistic Storefront Search Bar */
+    .search-wrap {
+      flex: 1;
+      max-width: 440px;
+      display: none;
+    }
+    @media (min-width: 768px) {
+      .search-wrap { display: flex; }
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 6px 4px 12px;
+      gap: 8px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .search-box:focus-within {
+      background: #fff;
+      border-color: var(--primary);
+    }
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13px;
+      color: var(--text);
+      width: 100%;
+    }
+    .search-box button {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .search-box button:hover { background: var(--primary-hover); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .nav-link {
+      display: none;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+    }
+    @media (min-width: 900px) {
+      .nav-link { display: inline-flex; }
+    }
+    .nav-link:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      border-radius: 11px;
+      padding: 9px 14px;
+      transition: background 0.15s, transform 0.1s;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-light { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
+    .btn-light:hover { background: #e2e8f0; }
+
+    /* Main Content */
+    main { padding: 28px 0 56px; }
+    section { margin-bottom: 44px; }
+
+    /* Storefront Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1e3a8a 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 32px 24px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.28);
+    }
+    @media (min-width: 820px) {
+      .hero {
+        padding: 44px 42px;
+        grid-template-columns: 1.45fr 1fr;
+        align-items: center;
+      }
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      color: #93c5fd;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 900;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+    }
+    .hero h1 span { color: #60a5fa; }
+    .hero p {
+      margin: 0 0 22px;
+      color: #cbd5e1;
+      font-size: 16px;
+      max-width: 540px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .hero-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .hero-card-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      margin: 0 0 4px;
+    }
+    .hero-authors {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0 0 4px;
+    }
+    .hero-authors span { color: #60a5fa; }
+    .hero-meta {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin: 0 0 14px;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .stat-pill {
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+    }
+    .stat-pill strong { display: block; font-size: 14px; color: #fff; }
+    .stat-pill span { color: #94a3b8; font-size: 11px; }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+    .sec-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin: 0 0 4px;
+    }
+    .sec-title {
+      font-size: 24px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    .sec-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Interactive Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 900px) {
+      .workspace-grid {
+        grid-template-columns: 1.15fr 0.95fr;
+        align-items: start;
+      }
+    }
+    .lifehack-list { display: flex; flex-direction: column; gap: 12px; }
+    .lifehack-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+    }
+    .lifehack-card:hover {
+      border-color: #93c5fd;
+      box-shadow: var(--shadow);
+    }
+    .lifehack-card.active {
+      border: 2px solid var(--primary);
+      box-shadow: 0 10px 24px -8px rgba(29, 78, 216, 0.18);
+    }
+    .lh-num {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1;
+      padding-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .lh-content { flex: 1; }
+    .lh-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .lh-top h3 { margin: 0; font-size: 16px; font-weight: 700; }
+    .lh-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--muted);
+    }
+    .lifehack-card.active .lh-tag {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .lh-content p {
+      margin: 0;
+      font-size: 14px;
+      color: #475569;
+    }
+    .hl { color: var(--primary); font-weight: 700; }
+
+    /* Simulator Panel */
+    .sim-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 84px;
+    }
+    .sim-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .sim-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sim-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px var(--emerald-soft);
+    }
+    .sim-header h3 { margin: 0; font-size: 15px; font-weight: 800; }
+    .sim-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Simulator Inner Widgets */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .store-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      margin-bottom: 8px;
+    }
+    .store-row.best {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+    }
+    .store-name { font-size: 14px; font-weight: 700; }
+    .store-meta { font-size: 12px; color: var(--muted); }
+    .store-price { font-size: 16px; font-weight: 900; }
+    .store-row.best .store-price { color: var(--emerald); }
+    .best-pill {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: var(--emerald);
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .info-box {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      font-size: 13px;
+      color: #1e3a8a;
+    }
+    .range-group { margin-bottom: 14px; }
+    .range-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+
+    .chat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .msg.ai {
+      align-self: flex-start;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Grammar Grid */
+    .grammar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .grammar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .grammar-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .grammar-card h3 { margin: 4px 0 6px; font-size: 16px; font-weight: 800; }
+    .grammar-card p.rule { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); }
+    .grammar-ex {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    /* About Grid */
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .about-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .about-card h3 { margin: 0 0 8px; font-size: 17px; font-weight: 800; }
+    .about-card p { margin: 0; font-size: 13.5px; color: #475569; }
+    .tool-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .tool-tag {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 20px 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 22px;
+      max-width: 420px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.25);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .modal-head h3 { margin: 0; font-size: 17px; font-weight: 800; }
+    .close-btn {
+      border: none;
+      background: var(--surface-alt);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .qr-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    #qrcode-container {
+      display: inline-block;
+      background: #fff;
+      padding: 10px;
+      border-radius: 12px;
+    }
+    #qr-url-label {
+      font-size: 11px;
+      color: var(--muted);
+      word-break: break-all;
+      margin: 10px 0 0;
+      font-family: monospace;
+    }
+    .url-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .url-row input {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Instant Loading Splash Screen -->
+  <div id="splash-screen" role="status" aria-live="polite">
+    <div class="splash-logo">AI</div>
+    <p class="splash-title">AI in Shopping</p>
+    <p class="splash-sub">Preparing smart shopping experience…</p>
+    <div class="splash-bar-track">
+      <div class="splash-bar-fill"></div>
+    </div>
+  </div>
+
+  <!-- Top Storefront Header -->
+  <header>
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <div class="brand-icon">AI</div>
+        <div class="brand-text">
+          <strong>AI in Shopping</strong>
+          <span>IITU · LAN6001A · SIS Project</span>
+        </div>
+      </a>
+
+      <form id="ai-search-form" class="search-wrap">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="ai-search-input" type="text" placeholder="Ask AI: compare price, find size, discount..." />
+          <button type="submit">Ask AI</button>
+        </div>
+      </form>
+
+      <div class="nav-actions">
+        <a href="#lifehacks" class="nav-link">Lifehacks</a>
+        <a href="#grammar" class="nav-link">Grammar</a>
+        <a href="#about" class="nav-link">Presentation</a>
+        <button id="open-qr-btn" type="button" class="btn btn-primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
+          <span>QR Code</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+
+    <!-- Storefront Hero -->
+    <section class="hero">
+      <div>
+        <div class="hero-badge">AI Lifehacks · Smart Online Shopping</div>
+        <h1><span>AI</span> in Online Shopping</h1>
+        <p>My favourite AI lifehacks — see how artificial intelligence compares prices, reads reviews, finds your size, and catches discounts in real time.</p>
+        <div class="hero-actions">
+          <a href="#lifehacks" class="btn btn-primary">Explore 5 AI Lifehacks</a>
+          <a href="#grammar" class="btn btn-light" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.2);">Grammar Structures</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <p class="hero-card-label">Created By</p>
+        <p class="hero-authors">Nurassyl <span>&amp;</span> Erdaulet</p>
+        <p class="hero-meta">IITU · General English Elementary · LAN6001A</p>
+        <div class="hero-stats">
+          <div class="stat-pill">
+            <strong>0.4 sec</strong>
+            <span>AI Price Scan</span>
+          </div>
+          <div class="stat-pill">
+            <strong>1,240+</strong>
+            <span>Reviews Summarized</span>
+          </div>
+          <div class="stat-pill">
+            <strong>98% Fit</strong>
+            <span>Smart Size Match</span>
+          </div>
+          <div class="stat-pill">
+            <strong>24/7 AI</strong>
+            <span>Discount Chatbot</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 AI Lifehacks Interactive Workspace -->
+    <section id="lifehacks">
+      <div class="sec-head">
+        <div>
+          <p class="sec-eyebrow">How does AI help us shop?</p>
+          <h2 class="sec-title">5 Real-World AI Shopping Lifehacks</h2>
+        </div>
+        <p class="sec-note">Select any lifehack to test the live AI shopping assistant.</p>
+      </div>
+
+      <div class="workspace-grid">
+        <div class="lifehack-list">
+          <div class="lifehack-card active" data-demo="price">
+            <div class="lh-num">01</div>
+            <div class="lh-content">
+              <div class="lh-top">
+                <h3>Compare prices</h3>
+                <span class="lh-tag">Live Scanner</span>
+              </div>
+              <p>AI compares the <span class="hl">price</span> in many shops. It finds the <span class="hl">cheapest</span> one in seconds.</p>
+            </div>
+          </div>
+
+          <div class="lifehack-card" data-demo="reviews">
+            <div class="lh-num">02</div>
+            <div class="lh-content">
+              <div class="lh-top">
+                <h3>Read reviews fast</h3>
+                <span class="lh-tag">AI Digest</span>
+              </div>
+              <p>There are thousands of <span class="hl">reviews</span> for one product. AI makes a short summary for you.</p>
+            </div>
+          </div>
+
+          <div class="lifehack-card" data-demo="size">
+            <div class="lh-num">03</div>
+            <div class="lh-content">
+              <div class="lh-top">
+                <h3>Find your size</h3>
+                <span class="lh-tag">Fit Engine</span>
+              </div>
+              <p>Some apps show the best <span class="hl">size</span> for you. There aren't any wrong <span class="hl">sizes</span> now.</p>
+            </div>
+          </div>
+
+          <div class="lifehack-card" data-demo="discount">
+            <div class="lh-num">04</div>
+            <div class="lh-content">
+              <div class="lh-top">
+                <h3>Catch a discount</h3>
+                <span class="lh-tag">AI Assistant</span>
+              </div>
+              <p>A chatbot is helping the <span class="hl">customer</span> right now. It finds a bigger <span class="hl">discount</span> and a <span class="hl">cheaper</span> <span class="hl">brand</span>.</p>
+            </div>
+          </div>
+
+          <div class="lifehack-card" data-demo="cart">
+            <div class="lh-num">05</div>
+            <div class="lh-content">
+              <div class="lh-top">
+                <h3>Smart cart &amp; delivery</h3>
+                <span class="lh-tag">Express Route</span>
+              </div>
+              <p>AI <span class="hl">recommends</span> a <span class="hl">brand</span> that you like. Put it in your <span class="hl">cart</span>, and <span class="hl">delivery</span> is faster than ever.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Realistic AI Assistant Simulator -->
+        <div class="sim-panel">
+          <div class="sim-header">
+            <div class="sim-title-wrap">
+              <span class="sim-dot"></span>
+              <h3 id="sim-title">01 · Multi-Store Price Scanner</h3>
+            </div>
+            <span class="sim-badge">Live AI</span>
+          </div>
+          <div id="sim-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Grammar Structures -->
+    <section id="grammar">
+      <div class="sec-head">
+        <div>
+          <p class="sec-eyebrow">Poster Grammar Focus</p>
+          <h2 class="sec-title">5 Grammar Structures</h2>
+        </div>
+        <p class="sec-note">Used across our poster and AI shopping examples.</p>
+      </div>
+      <div id="grammar-grid" class="grammar-grid"></div>
+    </section>
+
+    <!-- Presentation & AI Tools -->
+    <section id="about" class="about-grid">
+      <div class="about-card">
+        <p class="sec-eyebrow">Presentation Notes</p>
+        <h3>Why We Chose AI in Shopping</h3>
+        <p>Students shop online every week. AI saves time and money by comparing prices across stores, summarizing thousands of customer reviews, predicting exact clothing sizes, and finding student discounts.</p>
+      </div>
+      <div class="about-card">
+        <p class="sec-eyebrow">Digital Workflow</p>
+        <h3>AI Tools Used in This Project</h3>
+        <p>We combined AI tools for content, poster design, and this live QR web companion:</p>
+        <div class="tool-tags">
+          <span class="tool-tag">Google Gemini</span>
+          <span class="tool-tag">ChatGPT</span>
+          <span class="tool-tag">Canva AI</span>
+          <span class="tool-tag">QR Code Generator</span>
+          <span class="tool-tag">GitHub Pages</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span><strong>AI in Shopping</strong> · Created by <strong>Nurassyl &amp; Erdaulet</strong> · IITU LAN6001A</span>
+      <span>Fast QR Companion · Hosted on GitHub Pages</span>
+    </div>
+  </footer>
+
+  <!-- QR Code Modal -->
+  <div id="qr-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>QR Code for Your Poster</h3>
+        <button id="close-qr-btn" type="button" class="close-btn" aria-label="Close">&times;</button>
+      </div>
+      <div class="qr-box">
+        <div id="qrcode-container"></div>
+        <p id="qr-url-label"></p>
+      </div>
+      <div class="url-row">
+        <input id="qr-url-input" type="url" value="https://shizacoder.github.io/cyberquiz/aiai.html" />
+        <button id="qr-update-btn" type="button" class="btn btn-light">Update</button>
+      </div>
+      <button id="qr-download-btn" type="button" class="btn btn-primary" style="width:100%;">Download QR PNG</button>
+    </div>
+  </div>
+
+  <!-- Deferred QR library so page renders at 0ms -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    const PRICE_CATEGORIES = [
+      {
+        label: "Electronics",
+        stores: [
+          { name: "Kaspi Store", delivery: "Tomorrow · Free delivery", price: "$64", best: true },
+          { name: "TechMarket", delivery: "2–3 days · $4 shipping", price: "$78", best: false },
+          { name: "GlobalMart", delivery: "5 days · Free delivery", price: "$89", best: false }
+        ]
+      },
+      {
+        label: "Apparel",
+        stores: [
+          { name: "QazaqBrand", delivery: "Tomorrow · Express", price: "$29", best: true },
+          { name: "CityWear", delivery: "2 days · Standard", price: "$39", best: false },
+          { name: "StyleHub", delivery: "4 days · Standard", price: "$45", best: false }
+        ]
+      }
+    ];
+
+    const GRAMMAR_DATA = [
+      { title: "Present Simple", rule: "Facts and everyday AI actions.", ex: "AI <strong class='hl'>compares</strong> the price in many shops." },
+      { title: "Comparative / Superlative", rule: "Comparing prices, discounts, and speed.", ex: "a <strong class='hl'>cheaper</strong> brand · the <strong class='hl'>cheapest</strong> one · <strong class='hl'>faster</strong> than ever" },
+      { title: "There is / There are", rule: "Stating that something exists.", ex: "<strong class='hl'>There are</strong> thousands of reviews for one product." },
+      { title: "Some / Any", rule: "'Some' in positive, 'any' in negative sentences.", ex: "<strong class='hl'>Some</strong> apps show the best size. There aren't <strong class='hl'>any</strong> wrong sizes now." },
+      { title: "Present Continuous", rule: "Actions happening right now.", ex: "A chatbot <strong class='hl'>is helping</strong> the customer right now." }
+    ];
+
+    const state = {
+      activeDemo: "price",
+      priceCatIdx: 0,
+      reviewMode: "ai",
+      heightCm: 175,
+      weightKg: 68,
+      deliverySpeed: "express",
+      chat: [
+        { from: "ai", text: "Hello! I am your live AI shopping assistant. Ask me for a bigger discount or a cheaper brand." }
+      ]
+    };
+
+    function renderSim() {
+      const titleEl = document.getElementById("sim-title");
+      const bodyEl = document.getElementById("sim-body");
+
+      document.querySelectorAll(".lifehack-card").forEach(c => {
+        c.classList.toggle("active", c.dataset.demo === state.activeDemo);
+      });
+
+      if (state.activeDemo === "price") {
+        titleEl.textContent = "01 · Multi-Store Price Scanner";
+        const cat = PRICE_CATEGORIES[state.priceCatIdx];
+        bodyEl.innerHTML = `
+          <div class="chip-row">
+            ${PRICE_CATEGORIES.map((c, i) => `
+              <button type="button" class="chip ${i === state.priceCatIdx ? "active" : ""}" data-cat="${i}">${c.label}</button>
+            `).join("")}
+          </div>
+          ${cat.stores.map(s => `
+            <div class="store-row ${s.best ? "best" : ""}">
+              <div>
+                <div class="store-name">${s.name}${s.best ? '<span class="best-pill">Cheapest</span>' : ''}</div>
+                <div class="store-meta">${s.delivery}</div>
+              </div>
+              <div class="store-price">${s.price}</div>
+            </div>
+          `).join("")}
+          <div class="info-box" style="margin-top:10px;">
+            AI scanned 3 verified stores in <strong>0.4 seconds</strong> and found the cheapest price automatically.
+          </div>
+        `;
+        bodyEl.querySelectorAll("[data-cat]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.priceCatIdx = Number(btn.dataset.cat);
+            renderSim();
+          });
+        });
+      }
+
+      else if (state.activeDemo === "reviews") {
+        titleEl.textContent = "02 · AI Review Summarizer";
+        bodyEl.innerHTML = `
+          <div class="chip-row">
+            <button type="button" id="rev-ai" class="chip ${state.reviewMode === "ai" ? "active" : ""}">AI Summary (3 sec)</button>
+            <button type="button" id="rev-raw" class="chip ${state.reviewMode === "raw" ? "active" : ""}">1,240 Raw Reviews</button>
+          </div>
+          ${state.reviewMode === "ai" ? `
+            <div class="info-box" style="line-height:1.6;">
+              <strong>AI Verified Verdict · 4.8 / 5.0 ★</strong><br/>
+              <span style="color:#065f46;">✓ <strong>Pros:</strong> High build quality, accurate sizing, fast 24h delivery.</span><br/>
+              <span style="color:#9f1239;">✕ <strong>Cons:</strong> Packaging is minimal; popular colors sell out quickly.</span>
+            </div>
+          ` : `
+            <div class="store-row"><div><div class="store-name">Customer #1042</div><div class="store-meta">"Great quality and arrived the next morning!"</div></div></div>
+            <div class="store-row"><div><div class="store-name">Customer #1041</div><div class="store-meta">"Cheaper than other brands, recommend 10/10."</div></div></div>
+            <div class="store-row"><div><div class="store-name">+1,238 more reviews</div><div class="store-meta">Scroll for 45 minutes to read them all manually...</div></div></div>
+          `}
+        `;
+        document.getElementById("rev-ai").addEventListener("click", () => { state.reviewMode = "ai"; renderSim(); });
+        document.getElementById("rev-raw").addEventListener("click", () => { state.reviewMode = "raw"; renderSim(); });
+      }
+
+      else if (state.activeDemo === "size") {
+        titleEl.textContent = "03 · AI Smart Size Engine";
+        let size = "M";
+        if (state.heightCm < 168 && state.weightKg < 60) size = "S";
+        else if (state.heightCm > 182 || state.weightKg > 80) size = "XL";
+        else if (state.heightCm > 176 || state.weightKg > 72) size = "L";
+
+        bodyEl.innerHTML = `
+          <div class="range-group">
+            <div class="range-top"><span>Height</span><span>${state.heightCm} cm</span></div>
+            <input id="h-slider" type="range" min="150" max="200" value="${state.heightCm}" />
+          </div>
+          <div class="range-group">
+            <div class="range-top"><span>Weight</span><span>${state.weightKg} kg</span></div>
+            <input id="w-slider" type="range" min="45" max="110" value="${state.weightKg}" />
+          </div>
+          <div class="store-row best">
+            <div>
+              <div class="store-name">Recommended Size</div>
+              <div class="store-meta">98% fit confidence · Zero wrong sizes</div>
+            </div>
+            <div class="store-price" style="font-size:26px;">${size}</div>
+          </div>
+        `;
+        document.getElementById("h-slider").addEventListener("input", e => { state.heightCm = Number(e.target.value); renderSim(); });
+        document.getElementById("w-slider").addEventListener("input", e => { state.weightKg = Number(e.target.value); renderSim(); });
+      }
+
+      else if (state.activeDemo === "discount") {
+        titleEl.textContent = "04 · Live AI Discount Chatbot";
+        bodyEl.innerHTML = `
+          <div class="chat-box" id="chat-scroll">
+            ${state.chat.map(m => `<div class="msg ${m.from}">${m.text}</div>`).join("")}
+          </div>
+          <div class="chip-row" style="margin-bottom:0;">
+            <button type="button" class="chip" data-q="discount">Find a bigger discount</button>
+            <button type="button" class="chip" data-q="brand">Recommend a cheaper brand</button>
+          </div>
+        `;
+        const box = document.getElementById("chat-scroll");
+        box.scrollTop = box.scrollHeight;
+        bodyEl.querySelectorAll("[data-q]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (btn.dataset.q === "discount") {
+              state.chat.push({ from: "user", text: "Find a bigger discount for me." });
+              state.chat.push({ from: "ai", text: "Found one! Student promo code <strong>IITU20</strong> gives an extra 20% discount at checkout." });
+            } else {
+              state.chat.push({ from: "user", text: "Can you recommend a cheaper brand?" });
+              state.chat.push({ from: "ai", text: "Yes — <strong>QazaqBrand</strong> offers the same 4.8★ rating at a 35% cheaper price." });
+            }
+            renderSim();
+          });
+        });
+      }
+
+      else if (state.activeDemo === "cart") {
+        titleEl.textContent = "05 · Smart Cart & Express Delivery";
+        bodyEl.innerHTML = `
+          <div class="chip-row">
+            <button type="button" id="del-express" class="chip ${state.deliverySpeed === "express" ? "active" : ""}">AI Express (24h)</button>
+            <button type="button" id="del-standard" class="chip ${state.deliverySpeed === "standard" ? "active" : ""}">Standard (4 days)</button>
+          </div>
+          <div class="store-row ${state.deliverySpeed === "express" ? "best" : ""}">
+            <div>
+              <div class="store-name">AI Route Optimization</div>
+              <div class="store-meta">${state.deliverySpeed === "express" ? "Nearest warehouse selected · Arrives tomorrow" : "Regular hub shipping · Arrives in 4 days"}</div>
+            </div>
+            <div class="store-price">${state.deliverySpeed === "express" ? "24h" : "4d"}</div>
+          </div>
+          <div class="info-box">
+            AI recommends trusted brands in your cart and selects the fastest delivery warehouse automatically.
+          </div>
+        `;
+        document.getElementById("del-express").addEventListener("click", () => { state.deliverySpeed = "express"; renderSim(); });
+        document.getElementById("del-standard").addEventListener("click", () => { state.deliverySpeed = "standard"; renderSim(); });
+      }
+    }
+
+    function renderGrammar() {
+      document.getElementById("grammar-grid").innerHTML = GRAMMAR_DATA.map((g, i) => `
+        <div class="grammar-card">
+          <span class="grammar-num">Structure 0${i + 1}</span>
+          <h3>${g.title}</h3>
+          <p class="rule">${g.rule}</p>
+          <div class="grammar-ex">${g.ex}</div>
+        </div>
+      `).join("");
+    }
+
+    function generateQR(url) {
+      const container = document.getElementById("qrcode-container");
+      const label = document.getElementById("qr-url-label");
+      container.innerHTML = "";
+      const target = (url || "https://shizacoder.github.io/cyberquiz/aiai.html").trim();
+      label.textContent = target;
+      if (typeof QRCode !== "undefined") {
+        new QRCode(container, {
+          text: target,
+          width: 192,
+          height: 192,
+          colorDark: "#0f172a",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      } else {
+        container.innerHTML = "<p style='font-size:12px;color:#64748b;margin:0;'>QR library loading…</p>";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderSim();
+      renderGrammar();
+
+      // Hide splash screen smoothly once ready
+      setTimeout(() => {
+        document.getElementById("splash-screen").classList.add("hidden-splash");
+      }, 450);
+
+      // Lifehack cards
+      document.querySelectorAll(".lifehack-card").forEach(card => {
+        card.addEventListener("click", () => {
+          state.activeDemo = card.dataset.demo;
+          renderSim();
+        });
+      });
+
+      // Top AI search bar routing
+      document.getElementById("ai-search-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const q = document.getElementById("ai-search-input").value.toLowerCase();
+        if (q.includes("review")) state.activeDemo = "reviews";
+        else if (q.includes("size") || q.includes("fit")) state.activeDemo = "size";
+        else if (q.includes("discount") || q.includes("brand") || q.includes("cheap")) state.activeDemo = "discount";
+        else if (q.includes("cart") || q.includes("deliver")) state.activeDemo = "cart";
+        else state.activeDemo = "price";
+        renderSim();
+        document.getElementById("lifehacks").scrollIntoView({ behavior: "smooth" });
+      });
+
+      // QR Modal
+      const qrModal = document.getElementById("qr-modal");
+      const qrInput = document.getElementById("qr-url-input");
+      document.getElementById("open-qr-btn").addEventListener("click", () => {
+        qrModal.classList.add("open");
+        const currentUrl = window.location.href.startsWith("http")
+          ? window.location.href
+          : "https://shizacoder.github.io/cyberquiz/aiai.html";
+        qrInput.value = currentUrl;
+        generateQR(currentUrl);
+      });
+      document.getElementById("close-qr-btn").addEventListener("click", () => qrModal.classList.remove("open"));
+      document.getElementById("qr-update-btn").addEventListener("click", () => generateQR(qrInput.value));
+      document.getElementById("qr-download-btn").addEventListener("click", () => {
+        const canvas = document.querySelector("#qrcode-container canvas");
+        const img = document.querySelector("#qrcode-container img");
+        const src = canvas ? canvas.toDataURL("image/png") : (img ? img.src : null);
+        if (src) {
+          const a = document.createElement("a");
+          a.href = src;
+          a.download = "ai-shopping-qr.png";
+          a.click();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
